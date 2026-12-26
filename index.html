@@ -47,6 +47,19 @@ main.detail h2{margin:0;font-size:clamp(22px,4vw,30px);letter-spacing:.03em}
 .brief{color:var(--muted);margin:8px 0 0;font-size:15px}
 .cmdbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;margin-top:20px;padding:13px 18px;border-radius:14px;background:linear-gradient(135deg,#0f766e,#2dd4bf);color:#04211d;text-decoration:none;font-weight:800;font-size:16.5px;box-shadow:0 12px 30px rgba(45,212,191,.25)}
 .cmdbtn small{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:2px}
+
+.cmdbox{margin-top:20px;background:linear-gradient(160deg,rgba(45,212,191,.10),rgba(255,255,255,.03));border:1px solid rgba(45,212,191,.35);border-radius:16px;padding:16px}
+.cmdbox h3{margin:0 0 4px;font-size:16.5px;letter-spacing:.03em}
+.cmdbox .hint{margin:0 0 12px;color:var(--muted);font-size:13px}
+.cmdbox textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28);color:var(--ink);font:inherit;font-size:15.5px;line-height:1.6;padding:12px 14px;outline:none}
+.cmdbox textarea:focus{border-color:rgba(45,212,191,.65);box-shadow:0 0 0 3px rgba(45,212,191,.15)}
+.cmdrow{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.sendbtn{min-height:48px;padding:11px 30px;border:0;border-radius:999px;cursor:pointer;background:linear-gradient(135deg,#0f766e,#2dd4bf);color:#04211d;font:inherit;font-size:16px;font-weight:800;box-shadow:0 12px 30px rgba(45,212,191,.25)}
+.sendbtn:disabled{opacity:.55;cursor:wait}
+.cmdstatus{font-size:14px;color:var(--muted)}
+.cmdstatus.ok{color:var(--teal);font-weight:700}
+.cmdstatus.err{color:var(--amber)}
+.cmdstatus a{color:var(--gold);font-weight:700}
 .report{margin-top:18px;background:rgba(201,164,92,.07);border:1px solid rgba(201,164,92,.25);border-radius:14px;padding:16px 18px}
 .report h3{margin:0 0 7px;font-size:15px;color:#e8cf9a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .report h3 time{color:var(--muted);font-weight:400;font-size:12.5px}
@@ -113,7 +126,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px;line-height:1.8;border-
 </div>
 
 <footer>
- <p>下指令的方法：在左侧菜单点开任务，在右侧点「给含光下指令」，会打开你的邮件应用，收件人 hanguang@muse.ai 和任务名已自动填好，写好指令发送即可。</p>
+ <p>下指令的方法：在左侧菜单点开任务，在右侧详情下方的对话框里写好指令，点「发送给含光」直接发送，不用跳到邮件应用。</p>
  <p>每个任务的「含光最新汇报」与聊天汇报同步，标注更新日期；热点与金融简报每天更新。金融简报为信息分析，不是投资建议。</p>
 </footer>
 </div>
@@ -340,9 +353,7 @@ function select(i){
  var m=MODULES[i];
  var html="<h2>"+esc(m.t)+' <span class="pill '+m.cls+'">'+m.pill+"</span></h2>"
   +'<p class="brief">'+esc(m.brief)+"</p>"
-  +'<a class="cmdbtn" href="mailto:hanguang@muse.ai?subject='+encodeURIComponent("【"+m.t+"】指令")
-  +"&body="+encodeURIComponent("请填写指令：\n\n\n——来自个人任务网站「"+m.t+"」模块")
-  +'"><span>给含光下指令<small>点开邮件，写好发送到 hanguang@muse.ai，含光收到后按指令处理</small></span><span>→</span></a>'
+
   +'<section class="report"><h3>含光最新汇报<time datetime="'+REPORT_DATE+'">更新于 '+REPORT_DATE+"</time></h3><p>"+esc(REPORTS[i])+"</p></section>"
   +'<dl class="kv">'
   +"<div><dt>状态</dt><dd>"+esc(m.status)+"</dd></div>"
@@ -353,6 +364,9 @@ function select(i){
  if(m.points)html+="<div><dt>要点</dt><dd><ul>"+m.points.map(function(p){return "<li>"+esc(p)+"</li>";}).join("")+"</ul></dd></div>";
  if(m.links)html+="<div><dt>链接</dt><dd><ul>"+m.links.map(function(l){return '<li><a href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+"</a></li>";}).join("")+"</ul></dd></div>";
  html+="</dl>";
+ html+='<section class="cmdbox"><h3>给含光下指令</h3><p class="hint">就在这里写，点发送直接发到含光邮箱，不用跳到邮件应用。</p>'
+  +'<textarea id="cmdtext" placeholder="例如：这项任务先暂停一周 / 把进度更新一下 / 明天上午提醒我确认"></textarea>'
+  +'<div class="cmdrow"><button class="sendbtn" type="button" id="cmdsend">发送给含光</button><span class="cmdstatus" id="cmdstatus"></span></div></section>';
  if(i===3){
    html+='<section class="finance"><h3 class="fh">全球金融每日简报 · 第1期全文（2026-12-27）</h3>'
         +document.getElementById("financeTpl").innerHTML+"</section>";
@@ -362,6 +376,29 @@ function select(i){
  if(cp)cp.addEventListener("click",function(){
    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("NZQCSN").then(function(){cp.textContent="已复制 ✓";},function(){cp.textContent="请长按邀请码复制";});}
    else cp.textContent="请长按邀请码复制";
+ });
+ var sb=document.getElementById("cmdsend"), st=document.getElementById("cmdstatus"), tx=document.getElementById("cmdtext");
+ sb.addEventListener("click",function(){
+   var msg=tx.value.trim();
+   if(!msg){st.className="cmdstatus err";st.textContent="先写点内容再发送。";tx.focus();return;}
+   sb.disabled=true;st.className="cmdstatus";st.textContent="发送中…";
+   var ctrl=("AbortController" in window)?new AbortController():null;
+   var timer=ctrl?setTimeout(function(){ctrl.abort();},12000):null;
+   fetch("https://formsubmit.co/ajax/hanguang@muse.ai",{method:"POST",signal:ctrl?ctrl.signal:undefined,
+     headers:{"Content-Type":"application/json","Accept":"application/json"},
+     body:JSON.stringify({_subject:"指令："+m.t,"任务":m.t,"指令内容":msg,_template:"table",_captcha:"false"})})
+   .then(function(r){return r.json();})
+   .then(function(d){
+     if(timer)clearTimeout(timer);sb.disabled=false;
+     if(d&&(d.success===true||d.success==="true")){tx.value="";st.className="cmdstatus ok";st.textContent="已发送 ✓ 含光收到后按指令处理。";}
+     else{throw new Error("send failed");}
+   })
+   .catch(function(){
+     if(timer)clearTimeout(timer);sb.disabled=false;
+     var ml="mailto:hanguang@muse.ai?subject="+encodeURIComponent("指令："+m.t)+"&body="+encodeURIComponent(msg+"\n\n——来自个人任务网站「"+m.t+"」模块");
+     st.className="cmdstatus err";
+     st.innerHTML='直发没通（网络拦截）。<a href="'+ml+'">点这里用邮件发送</a>，内容已填好。';
+   });
  });
  if(window.innerWidth<=820){detail.scrollIntoView({behavior:"smooth",block:"start"});}
 }
