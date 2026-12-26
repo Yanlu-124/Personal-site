@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>yanlu0124 · 我的任务</title>
+<style>
+:root{--bg:#070b12;--surface:rgba(255,255,255,.045);--ink:#eef3f8;--muted:#93a5b8;--line:rgba(255,255,255,.09);--teal:#2dd4bf;--gold:#c9a45c}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(45,212,191,.16),transparent 60%),radial-gradient(800px 480px at -10% 10%,rgba(201,164,92,.14),transparent 55%),linear-gradient(180deg,#0a101b,#070b12);min-height:100dvh}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
+h1{font-family:"Songti SC",serif;font-size:clamp(28px,6vw,44px);margin:0;background:linear-gradient(92deg,#fff,#cfe3ee 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(10px)}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;margin:6px 0}
+.btn{min-height:46px;padding:10px 20px;border:0;border-radius:12px;cursor:pointer;font:inherit;font-weight:800;background:linear-gradient(135deg,#0f766e,#2dd4bf);color:#04211d}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:16px;margin-top:18px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+.menu button{display:block;width:100%;text-align:left;padding:13px 14px;margin:6px 0;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;cursor:pointer}
+.menu button[aria-current="true"]{border-color:rgba(45,212,191,.5)}
+.pill{float:right;color:var(--gold);font-size:12px}
+.muted{color:var(--muted)} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#auth{max-width:440px;margin:40px auto}
+</style></head><body><div class="wrap">
+<p><a href="index.html" style="color:var(--teal)">← 返回任务总览</a></p>
+<header class="row" style="justify-content:space-between"><h1>我的任务</h1>
+<div class="row"><span id="who" class="muted"></span><button class="btn ghost" id="logout" hidden>退出登录</button></div></header>
+<section class="card" style="margin-top:18px"><h2 style="margin:0 0 8px;color:var(--gold);font-size:15px;letter-spacing:.14em">今日热点</h2>
+<p class="muted" style="margin:0">热点区与主站同步更新（部署时接入主站热点数据）。</p></section>
+
+<section id="auth" class="card">
+<h2 id="authTitle">登录</h2>
+<input id="email" type="email" placeholder="邮箱" autocomplete="email">
+<input id="password" type="password" placeholder="密码（至少6位）" autocomplete="current-password">
+<div class="row"><button class="btn" id="authBtn">登录</button>
+<button class="btn ghost" id="toggleAuth">没有账号？注册</button></div>
+<p id="authMsg" class="muted"></p></section>
+
+<main id="app" hidden><div class="layout">
+<aside class="card menu"><h2 style="color:var(--gold);font-size:15px;letter-spacing:.14em">我的任务菜单</h2>
+<div id="menu"></div>
+<button class="btn" id="addTask" style="width:100%;margin-top:10px">+ 新建任务</button></aside>
+<section class="card" id="detail"></section>
+</div></main></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>// Supabase 公开配置（anon key 可公开，靠 RLS 隔离）
+window.APP_CONFIG={SUPABASE_URL:"https://iemspzylcpbarjelueau.supabase.co",SUPABASE_ANON_KEY:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImllbXNwenlsY3BiYXJqZWx1ZWF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDE1NTcsImV4cCI6MjExMzg3NzU1N30.QuAT0M7bAsQ7SfJfrYX492783s-sTB_iS_GOG8CLLKo"};
+</script>
+<script>
+var cfg=window.APP_CONFIG, demo=cfg.SUPABASE_URL.indexOf("YOUR-")>-1;
+var sb=demo?null:window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+var user=null,tasks=[],cur=null,mode="login";
+// 演示模式（未填配置时）：本地模拟两账号隔离，数据按邮箱分开存
+function demoStore(){try{return JSON.parse(localStorage.getItem("demoTasks")||"{}")}catch(e){return{}}}
+function demoSave(s){localStorage.setItem("demoTasks",JSON.stringify(s))}
+async function loadTasks(){
+ if(demo){var s=demoStore();tasks=s[user.email]||[];}
+ else{var r=await sb.from("tasks").select("*").order("sort");tasks=r.data||[];}
+ renderMenu(); if(tasks.length)select(tasks[0].id); else detail.innerHTML="<p class=muted>还没有任务，点左侧新建。</p>";
+}
+function renderMenu(){menu.innerHTML="";tasks.forEach(function(t){
+ var b=document.createElement("button");b.textContent=t.title;
+ var p=document.createElement("span");p.className="pill";p.textContent=t.status||"";b.appendChild(p);
+ b.setAttribute("aria-current",cur&&cur.id===t.id?"true":"false");
+ b.onclick=function(){select(t.id)};menu.appendChild(b);});}
+function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function select(id){cur=tasks.filter(function(t){return t.id===id})[0];renderMenu();
+ detail.innerHTML="<h2>"+esc(cur.title)+"</h2><p class=muted>状态："+esc(cur.status)+"</p>"+
+ "<label>详情<textarea id=dDetail rows=5>"+esc(cur.detail)+"</textarea></label>"+
+ "<label>最新汇报<textarea id=dReport rows=3>"+esc(cur.report)+"</textarea></label>"+
+ "<div class=row><button class=btn id=save>保存</button><button class='btn ghost' id=del>删除任务</button></div>"+
+ "<h3 style='color:var(--gold)'>给含光下指令</h3><textarea id=cmd rows=3 placeholder='写下你想让含光做的事…'></textarea>"+
+ "<button class=btn id=send>发送给含光</button> <span id=sendMsg class=muted></span>";
+ save.onclick=async function(){cur.detail=dDetail.value;cur.report=dReport.value;await persist();sendMsg.textContent="已保存";};
+ del.onclick=async function(){if(!confirm("删除这个任务？"))return;
+   if(demo){var s=demoStore();s[user.email]=tasks.filter(function(t){return t.id!==cur.id});demoSave(s);}
+   else await sb.from("tasks").delete().eq("id",cur.id); loadTasks();};
+ send.onclick=async function(){sendMsg.textContent="发送中…";
+  try{var r=await fetch("https://formsubmit.co/ajax/hanguang@muse.ai",{method:"POST",
+   headers:{"Content-Type":"application/json",Accept:"application/json"},
+   body:JSON.stringify({_subject:"指令："+cur.title+"（"+user.email+"）",message:cmd.value})});
+   sendMsg.textContent=r.ok?"已发送":"发送失败，请重试";}catch(e){sendMsg.textContent="发送失败，请重试";}};
+}
+async function persist(){if(demo){var s=demoStore();s[user.email]=tasks;demoSave(s);}
+ else await sb.from("tasks").update({detail:cur.detail,report:cur.report,title:cur.title,status:cur.status}).eq("id",cur.id);}
+addTask.onclick=async function(){var title=prompt("任务名称");if(!title)return;
+ var t={id:"t"+Date.now(),title:title,status:"进行中",detail:"",report:""};
+ if(demo){tasks.push(t);await persist();}
+ else{var r=await sb.from("tasks").insert({user_id:user.id,title:title}).select().single();t=r.data;}
+ await loadTasks();select(t.id);};
+toggleAuth.onclick=function(){mode=mode==="login"?"register":"login";
+ authTitle.textContent=mode==="login"?"登录":"注册";authBtn.textContent=authTitle.textContent;
+ toggleAuth.textContent=mode==="login"?"没有账号？注册":"已有账号？登录";};
+authBtn.onclick=async function(){var em=email.value.trim(),pw=password.value;
+ if(demo){if(pw.length<6){authMsg.textContent="密码至少6位";return;}
+  user={email:em,id:em};enter();return;}
+ var r=mode==="login"?await sb.auth.signInWithPassword({email:em,password:pw})
+                     :await sb.auth.signUp({email:em,password:pw});
+ if(r.error){authMsg.textContent=r.error.message;return;}
+ if(mode==="register"&&!r.data.session){authMsg.textContent="注册成功，请到邮箱点验证链接后登录。";return;}
+ user=r.data.user;enter();};
+function enter(){auth.hidden=true;app.hidden=false;logout.hidden=false;
+ who.textContent=user.email+(demo?"（演示模式）":"");loadTasks();}
+logout.onclick=async function(){if(sb)await sb.auth.signOut();location.reload();};
+if(sb)sb.auth.getSession().then(function(r){if(r.data.session){user=r.data.session.user;enter();}});
+</script></body></html>
