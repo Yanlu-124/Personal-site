@@ -104,6 +104,18 @@
     flex:1;min-height:46px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;
     border:1px solid var(--line);background:var(--surface2);color:var(--ink);
   }
+  .cmdbtn{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:52px;margin-top:16px;padding:12px 16px;border-radius:12px;
+    background:var(--teal);color:#fff !important;text-decoration:none;font-weight:800;font-size:16.5px;
+    word-break:normal !important;
+  }
+  .cmdbtn small{display:block;font-weight:400;font-size:12.5px;opacity:.92;margin-top:2px}
+  .cmdbtn .arrow{font-size:20px;flex:none}
+  .report{margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .report h3{margin:0 0 6px;font-size:15px;color:var(--teal);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .report h3 time{color:var(--muted);font-weight:400;font-size:12.5px}
+  .report p{margin:0;font-size:14.5px;line-height:1.65}
   .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.08em}
   .copybtn{min-height:38px;padding:6px 14px;margin-left:10px;border-radius:8px;border:1px solid var(--teal);background:transparent;color:var(--teal);font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
   @media (prefers-reduced-motion:no-preference){
@@ -118,14 +130,14 @@
   <header class="top">
     <div>
       <h1>个人任务<span class="seal">总览</span></h1>
-      <p class="sub">12 项任务，各点开一个模块看状态、进度和下一步。数据截至 2026 年 12 月 27 日。</p>
+      <p class="sub">12 项任务，点开任意模块：看含光最新汇报，或点「给含光下指令」直接发邮件下达指令。汇报更新于 2026 年 12 月 27 日。</p>
     </div>
     <button class="dlbtn" id="dl" type="button">下载这个网页文件</button>
   </header>
 
   <section class="stats" aria-label="关键数字">
     <div class="stat"><b>12</b><span>任务模块</span></div>
-    <div class="stat"><b>413</b><span>网安学习单元</span></div>
+    <div class="stat"><b>435</b><span>网安学习单元</span></div>
     <div class="stat"><b>2 / 5</b><span>《闻鸡起舞》期数</span></div>
     <div class="stat hot"><b id="countdown">12月31日</b><span>按今天算 · 12月31日截止</span></div>
   </section>
@@ -139,8 +151,8 @@
   <main class="grid" id="grid"></main>
 
   <footer>
-    <p>想在浏览器里用网址打开：点上方「下载这个网页文件」，得到一个单独的 HTML 文件，放到任意静态托管（如 GitHub Pages）即可生成网址；直接双击文件也能在浏览器打开。</p>
-    <p>金融简报为信息分析，不是投资建议。各模块状态为 2026 年 12 月 27 日的记录，之后的变化以聊天里的汇报为准。</p>
+    <p>下指令的方法：点开任意任务模块，点「给含光下指令」，会打开你的邮件应用，收件人 hanguang@muse.ai 和任务名已自动填好，你写好指令发送即可，含光在邮箱收到后按指令处理。</p>
+    <p>每个模块里的「含光最新汇报」与含光在聊天里的汇报同步，标注更新日期；本页汇报更新于 2026 年 12 月 27 日，之后随每日更新同步。金融简报为信息分析，不是投资建议。</p>
   </footer>
 </div>
 
@@ -150,10 +162,10 @@
 <script>
 var MODULES = [
  {t:"网络安全学习", pill:"进行中", cls:"run", group:"active",
-  brief:"累计 413 单元，九期进行中，结合实战案例学。",
-  status:"进行中。九期已学完工控 OT、软件供应链两个方向，继续往下学，一期学完自动排下一期，直到你说停。",
-  progress:"累计 413 单元（基础 38 + 一期 56 + 二期 50，此后逐期累加至 413）。",
-  next:"继续九期后续方向；每单元查官方文档、标准原文、厂商公告等全球来源，中英文交叉验证，结合真实案例修正结论。",
+  brief:"累计 435 单元，九期学完、十期进行中，结合实战案例学。",
+  status:"进行中。九期已学完（后段含方向三十「软件供应链安全进阶」、方向三十一「隐私工程」），十期已自动接上，继续往下学，一期学完自动排下一期，直到你说停。",
+  progress:"累计 435 单元（基础 38 + 一期 56 + 二期 50，此后逐期累加至 435）。十期方向含密钥生命周期、欺诈滥用、风险治理、机密计算。",
+  next:"继续十期后续方向；每单元查官方文档、标准原文、厂商公告等全球来源，中英文交叉验证，结合真实案例修正结论。",
   need:"360SRC 注册需你本人用手机号+实名在官网完成（奖金打到实名账户）；注册后选目标、挖洞、写报告由 Muse 接手。只测授权目标。",
   points:["案例修正示例：xz 后门证明审 git 不等于审发布包；tj-actions 证明要钉 SHA 不是钉 tag；SolarWinds 证明签名不等于安全。",
           "无真机环境的方向（后量子、卫星、车载等）为原理+合成样本验证，已如实标注，不冒充真机实操。",
@@ -233,11 +245,28 @@ var MODULES = [
   next:"若要发美国短信，需一次性 $25 做 10DLC 注册（约 48 小时审核），之后仍是 $3/月 + $0.02/条；充值前须先在 Billing 页绑国际卡。",
   need:"决定是否绑卡充值、是否付 $25 开通发短信。你此前明确不绑卡、不充值，未经你改口不会动。"},
  {t:"个人网站", pill:"进行中", cls:"run", group:"active",
-  brief:"就是这个网站，截止 2026 年 12 月 31 日完成。",
-  status:"主体已建成：12 项任务各一个模块，可分别点开看状态、进度、下一步和等你决定的事项。本页为可导出单文件 HTML 版，可在浏览器打开。",
+  brief:"就是这个网站，已上 GitHub Pages，每天自动更新。",
+  status:"主体已建成：12 项任务各一个模块，点开可看含光最新汇报、状态、进度和下一步，也可点「给含光下指令」发邮件下达指令。GitHub 仓库 Yanlu-124/Personal-site 已建好、网站文件已放入、Pages 已开启并 Save，网址 https://yanlu-124.github.io/Personal-site/（刚开启需几分钟部署）。",
   progress:"截止 2026 年 12 月 31 日（一月份之前完成）。",
-  next:"你在 12 月 31 日前看过、确认没问题，即算完成；之后各模块状态随任务进展更新。",
+  next:"每天上午约 9 点自动把各任务最新状态与含光汇报更新到网站，刷新即最新；你在 12 月 31 日前看过、确认没问题，即算完成。",
   need:"确认页面内容无误。注册信息：本页不需要注册、不用域名、不用备案；若以后要公网独立域名版，需准备域名（约 60–100 元/年）、服务器（可用免费 Oracle）、域名商账号，国内服务器另需 ICP 备案（身份证+手机号）。"}
+];
+
+/* 含光最新汇报：与聊天汇报同步，每日更新时改这里并更新日期 */
+var REPORT_DATE = "2026-12-27";
+var REPORTS = [
+ "九期已学完，累计 435 单元，十期已自动接上（密钥生命周期、欺诈滥用、风险治理、机密计算）。九期后段完成方向三十「软件供应链安全进阶」与方向三十一「隐私工程」；案例修正：xz 后门证明审 git 不等于审发布包，tj-actions 证明要钉 SHA 不是钉 tag，SolarWinds 证明签名不等于安全。继续学，不用回，直到你说停。",
+ "《闻鸡起舞》已交付 2/5 期：第 1 期《半夜鸡叫》、第 2 期《枕戈待旦》均为 63 秒成片（高清+轻量版+封面+字幕+发片包），是否已发布未确认。第 3–5 期脚本、旁白、提示词、发片包已备好，只差生成视频；你说「继续」就生成第 3 期《中流击楫》。",
+ "第一轮扫描完成，核实后留存 10 个免费本地工具，只报告、未安装。视频类重点：VoiceStudio（本地配音/声音克隆）、AutoClip（长视频剪短+字幕封面）、pyVideoTrans（视频翻译+配音）、ffmpeg-skill（本地剪辑，无需 Key）；实用类：Handy（离线语音转文字）、Cicada（实时字幕/同声传译）。MoneyPrinterTurbo 通常需要 API Key 已标注，OpenMontage、VidBee 留存观察。每天约 10 点继续扫描，每周一约 10 点半发热点精选 5–10 个。",
+ "第 1 期已于 12 月 27 日发出（圣诞假期口径：港股美股休市，用各市场最后收盘）。12 月 25 日上证 -0.72%、深成 -1.60%、创业板 -2.18%，成交约 1.23 万亿，放量普跌，资金从题材撤向防御；12 月 24 日恒指 +0.46%（本周 +3.14%），道指 +0.86%、标普 +0.71%、纳指 +0.63%；12 月 25 日日经 -0.61%，芯片设备股领跌。主线：中美贸易休战延长 6 个月托底，美国芯片管制抬升科技链风险。知识小节：贴现率——股价是未来现金流折现，利率上升时成长股缩水最狠。信息分析，不是投资建议。",
+ "路线已定：冲 Creator Rewards Program，每条视频 1 分钟以上，目标 1 万粉丝 + 30 天内 10 万播放。目前含光做内容、你在 TikTok App 手动发布，全自动发布需开发者 App 审核，暂不可用。已完成的历史短剧与《闻鸡起舞》前 2 期是否已发布未确认，等你确认发布情况，并决定发布方式（手动发 / 以后走开发者 App / 第三方工具）。",
+ "邀请码 NZQCSN、链接 muse.ai/join 已备，首条引流视频脚本包已做好，邀请码已写入。粉丝满 1000 前靠邀请码转化：主页纯文本写码 + 置顶评论写清下载步骤，不转商业账号（会只剩商用音乐库）。等你告知粉丝数与账号类型，方便定引流节奏。",
+ "方案已定 Xray VLESS + Reality（10 月 30 日选定，优于 Outline），用途为从国内访问海外网站/服务。服务器未选、未搭建；可与免费 Oracle 服务器共用一台，有服务器后含光安装配置并交付连接信息。等你决定服务器来源。",
+ "方案已备：Oracle Always Free，预期 Arm 2 核 12G + 200G 硬盘，可同时作 VPN 服务器，家乡区域建议东京且注册后不可改。尚未注册，注册清单已备好；注册须你本人邮箱+手机号+Visa/Mastercard（预付/虚拟卡不行），卡号、密码、验证码只填官网，不经聊天。等你决定是否注册。",
+ "试玩版、微信小游戏工程、图标、提审/软著材料已备，现填测试号。真 3D WebGL 已承诺同步改渲染层（玩法数值不动），但现有试玩仍是 2.5D Canvas，真 3D 尚未交付，不冒充已完成。等你试玩确认手感，并决定是否启动注册+双备案。",
+ "45 秒完整版已交付（4 段，含火焰凤凰大招，高清+轻量版+封面），声音还没过关：碰撞声不能细弱，须与画面事件、材质、景别距离统一，没有画面依据的声音不加。真实拟音样本已交付等你判定，MMAudio 官方演示自助试听包已备、结果未反馈。注：45 秒不足 60 秒，不符合 Creator Rewards，只能作额外测试发布。",
+ "美国号码已激活（+1 618 开头），Voice/SMS/MMS 已开，余额 $2.00，未绑卡、未开自动充值；2027 年 1 月 24 日续费 $3，现有余额不够。收短信可用（$0.02/条，$2 约收 100 条），但这是 VoIP 号码，银行、Google、WhatsApp 可能拒收验证码。发美国短信需一次性 $25 做 10DLC 注册（约 48 小时审核）。等你决定是否绑卡充值、是否开通发短信，未经你改口不会动。",
+ "主体已建成，12 项任务各一个模块。GitHub 仓库 Yanlu-124/Personal-site 已建好、网站文件已放入、Pages 已开启并 Save，网址 https://yanlu-124.github.io/Personal-site/（刚开启需几分钟部署，404 就等几分钟刷新）。每天上午约 9 点自动更新各任务最新状态。本次新增：每个模块的「给含光下指令」邮件链接与「含光最新汇报」区块。截止 2026 年 12 月 31 日，等你看过确认。"
 ];
 
 var grid = document.getElementById("grid");
@@ -257,7 +286,7 @@ function render(filter){
     var bar = m.bar ? '<div class="bar" aria-hidden="true"><i style="width:'+m.bar+'%"></i></div>' : "";
     b.innerHTML = '<span class="row"><span class="num">'+(i+1)+'</span><span class="pill '+m.cls+'">'+m.pill+'</span></span>'
       + "<h2>"+esc(m.t)+"</h2><p>"+esc(m.brief)+"</p>"+bar
-      + '<span class="open">点开查看 ›</span>';
+      + '<span class="open">点开查看汇报 · 可下指令 ›</span>';
     b.addEventListener("click",function(){openSheet(i);});
     grid.appendChild(b);
   });
@@ -270,6 +299,11 @@ function openSheet(i){
     + '<h2 id="sheetTitle">'+esc(m.t)+'</h2>'
     + '<span class="pill '+m.cls+'">'+m.pill+'</span>'
     + '<button class="xbtn" type="button" id="xbtn" aria-label="关闭">✕</button></div>'
+    + '<a class="cmdbtn" href="mailto:hanguang@muse.ai?subject='
+    + encodeURIComponent("【"+m.t+"】指令")
+    + "&body=" + encodeURIComponent("请填写指令：\n\n\n——来自个人任务网站「"+m.t+"」模块")
+    + '"><span>给含光下指令<small>点开邮件，写好发送到 hanguang@muse.ai，含光收到后按指令处理</small></span><span class="arrow" aria-hidden="true">→</span></a>'
+    + '<section class="report" aria-label="含光最新汇报"><h3>含光最新汇报<time datetime="'+REPORT_DATE+'">更新于 '+REPORT_DATE+'</time></h3><p>'+esc(REPORTS[i])+'</p></section>'
     + '<dl class="kv">'
     + "<div><dt>状态</dt><dd>"+esc(m.status)+"</dd></div>"
     + "<div><dt>进度</dt><dd>"+esc(m.progress)+(m.bar?' <span class="bar" style="display:block;margin-top:8px"><i style="width:'+m.bar+'%"></i></span>':"")+"</dd></div>"
