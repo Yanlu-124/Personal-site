@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>个人任务网站</title>
+<style>
+  :root{
+    --bg:#e9edf1; --surface:#ffffff; --surface2:#f4f6f8;
+    --ink:#16202b; --muted:#5b6b7a; --line:#d5dde4;
+    --red:#b7372a; --teal:#0f766e; --amber:#a35b07; --blue:#1d5fa8;
+    --shadow:0 10px 30px rgba(22,32,43,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d131a; --surface:#17212c; --surface2:#1e2a37;
+      --ink:#e8eef3; --muted:#9db0bf; --line:#2b3a48;
+      --red:#e06a5b; --teal:#3ec6b8; --amber:#e5a44e; --blue:#6db1e8;
+      --shadow:0 10px 30px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+  header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+  h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(28px,6vw,42px);margin:0;line-height:1.15;letter-spacing:.02em}
+  h1 .seal{display:inline-block;background:var(--red);color:#fff;font-size:.42em;vertical-align:.55em;padding:.18em .42em;border-radius:4px;margin-left:.5em;letter-spacing:.18em;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:700}
+  .sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+  .dlbtn{
+    min-height:44px;padding:10px 18px;border:0;border-radius:10px;cursor:pointer;
+    background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;font-family:inherit;
+  }
+  .dlbtn:active{transform:translateY(1px)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}
+  .stat b{display:block;font-size:clamp(17px,4.4vw,28px);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stat span{color:var(--muted);font-size:12.5px}
+  .stat.hot b{color:var(--red)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{
+    min-height:40px;padding:8px 16px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:14.5px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  }
+  .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:14px}}
+  @media (min-width:1020px){.grid{grid-template-columns:repeat(4,1fr)}}
+  .tile{
+    text-align:left;font-family:inherit;cursor:pointer;color:var(--ink);
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:14px;min-height:132px;display:flex;flex-direction:column;gap:7px;width:100%;
+  }
+  .tile:active{border-color:var(--teal)}
+  .tile .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .num{
+    width:30px;height:30px;flex:none;border-radius:6px;background:var(--red);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:15px;
+  }
+  .pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .pill.run{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
+  .pill.wait{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+  .pill.daily{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
+  .tile h2{font-size:16.5px;margin:0;line-height:1.3}
+  .tile p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
+  .tile .open{margin-top:auto;color:var(--teal);font-size:13px;font-weight:700}
+  .bar{height:7px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+  footer{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.7}
+  footer a{color:var(--teal)}
+
+  /* detail sheet */
+  .scrim{position:fixed;inset:0;background:rgba(8,14,20,.55);display:none;z-index:40}
+  .scrim.on{display:block}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:41;display:none;
+    background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;
+    max-height:88dvh;overflow-y:auto;box-shadow:var(--shadow);
+    padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .sheet.on{display:block}
+  @media (min-width:760px){
+    .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(640px,92vw);border-radius:18px;max-height:86dvh}
+  }
+  .sheet .row{display:flex;align-items:flex-start;gap:12px}
+  .sheet h2{margin:0;font-size:22px;line-height:1.3;flex:1}
+  .xbtn{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:10px;font-size:18px;cursor:pointer;font-family:inherit}
+  .kv{margin:16px 0 0;display:grid;gap:0}
+  .kv div{display:grid;grid-template-columns:74px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .kv dt{color:var(--muted);font-weight:700;font-size:14px}
+  .kv dd{margin:0;font-size:15px}
+  .sheet ul{margin:6px 0 0;padding-left:20px}
+  .sheet li{margin:5px 0;font-size:15px}
+  .sheet a{color:var(--teal);word-break:break-all}
+  .navbtns{display:flex;gap:10px;margin-top:18px}
+  .navbtns button{
+    flex:1;min-height:46px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+  }
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.08em}
+  .copybtn{min-height:38px;padding:6px 14px;margin-left:10px;border-radius:8px;border:1px solid var(--teal);background:transparent;color:var(--teal);font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+  @media (prefers-reduced-motion:no-preference){
+    .sheet.on{animation:up .22s ease-out}
+    @keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+    @media (min-width:760px){@keyframes up{from{transform:translate(-50%,-46%);opacity:.4}to{transform:translate(-50%,-50%);opacity:1}}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>个人任务<span class="seal">总览</span></h1>
+      <p class="sub">12 项任务，各点开一个模块看状态、进度和下一步。数据截至 2026 年 12 月 27 日。</p>
+    </div>
+    <button class="dlbtn" id="dl" type="button">下载这个网页文件</button>
+  </header>
+
+  <section class="stats" aria-label="关键数字">
+    <div class="stat"><b>12</b><span>任务模块</span></div>
+    <div class="stat"><b>413</b><span>网安学习单元</span></div>
+    <div class="stat"><b>2 / 5</b><span>《闻鸡起舞》期数</span></div>
+    <div class="stat hot"><b id="countdown">12月31日</b><span>按今天算 · 12月31日截止</span></div>
+  </section>
+
+  <nav class="filters" aria-label="筛选模块">
+    <button class="chip" type="button" data-f="all" aria-pressed="true">全部 12 项</button>
+    <button class="chip" type="button" data-f="active" aria-pressed="false">进行中 / 每日运行</button>
+    <button class="chip" type="button" data-f="waiting" aria-pressed="false">等你决定 / 确认</button>
+  </nav>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <p>想在浏览器里用网址打开：点上方「下载这个网页文件」，得到一个单独的 HTML 文件，放到任意静态托管（如 GitHub Pages）即可生成网址；直接双击文件也能在浏览器打开。</p>
+    <p>金融简报为信息分析，不是投资建议。各模块状态为 2026 年 12 月 27 日的记录，之后的变化以聊天里的汇报为准。</p>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></section>
+
+<script>
+var MODULES = [
+ {t:"网络安全学习", pill:"进行中", cls:"run", group:"active",
+  brief:"累计 413 单元，九期进行中，结合实战案例学。",
+  status:"进行中。九期已学完工控 OT、软件供应链两个方向，继续往下学，一期学完自动排下一期，直到你说停。",
+  progress:"累计 413 单元（基础 38 + 一期 56 + 二期 50，此后逐期累加至 413）。",
+  next:"继续九期后续方向；每单元查官方文档、标准原文、厂商公告等全球来源，中英文交叉验证，结合真实案例修正结论。",
+  need:"360SRC 注册需你本人用手机号+实名在官网完成（奖金打到实名账户）；注册后选目标、挖洞、写报告由 Muse 接手。只测授权目标。",
+  points:["案例修正示例：xz 后门证明审 git 不等于审发布包；tj-actions 证明要钉 SHA 不是钉 tag；SolarWinds 证明签名不等于安全。",
+          "无真机环境的方向（后量子、卫星、车载等）为原理+合成样本验证，已如实标注，不冒充真机实操。",
+          "你可随时随机抽查某个单元，或让 Muse 现场重跑靶场验证。"]},
+ {t:"历史典故短剧", pill:"等你发话", cls:"wait", group:"waiting", bar:40,
+  brief:"《闻鸡起舞》已完成 2/5 期，第 3 期等你说「继续」。",
+  status:"《闻鸡起舞》5 期（半夜鸡叫→枕戈待旦→中流击楫→收复河南→功败垂成，出自《晋书·祖逖传》），已交付第 1、2 期，是否已发布未确认。",
+  progress:"2 / 5 期。第 1 期《半夜鸡叫》、第 2 期《枕戈待旦》均为 63 秒成片（高清+轻量版+封面+字幕+发片包）；第 3–5 期脚本、旁白、提示词、发片包已备好，只差生成视频。",
+  next:"你说「继续」就生成下一期（每条消息生成一期）。新故事不用旧的，已按你 12 月 23 日的指示执行。",
+  need:"确认第 1、2 期是否已发布；说「继续」启动第 3 期《中流击楫》。",
+  points:["画面：立体光影 3D 渲染、原生竖屏、明亮不压抑；每期 60 秒以上。",
+          "小瑕疵按原样发布、不返工，这是你定的规矩。"]},
+ {t:"GitHub 每日扫描 + 每周热点", pill:"每日运行", cls:"daily", group:"active",
+  brief:"每天扫免费本地工具，每周一发精选热点。",
+  status:"运行中。每天上午约 10 点扫描 GitHub，找免费、能在本地电脑用的工具，视频类和实用技能类优先，单独留存清单；每周一上午约 10 点半发本周热点精选 5–10 个。",
+  progress:"第一轮已完成，核实后留存 10 个工具，只报告、未安装。",
+  next:"继续每日扫描+每周精选；哪个想装，你点头再装。",
+  need:"看到想用的工具时告诉 Muse 装哪个。",
+  points:["视频类：VoiceStudio（本地配音/声音克隆）、AutoClip（长视频剪短+字幕封面）、pyVideoTrans（视频翻译+配音）、ffmpeg-skill（本地剪辑，无需 Key）。",
+          "实用类：Handy（离线语音转文字）、Cicada（实时字幕/同声传译）。",
+          "MoneyPrinterTurbo 通常需要 API Key，已标注；OpenMontage、VidBee 留存观察。"],
+  links:[["VoiceStudio","https://github.com/debpalash/VoiceStudio"],["AutoClip","https://github.com/zhouxiaoka/autoclip"],["pyVideoTrans","https://github.com/jianchang512/pyvideotrans"],["ffmpeg-skill","https://github.com/kajisho5/ffmpeg-skill"],["Handy","https://github.com/cjpais/Handy"],["Cicada","https://github.com/wquguru/cicada"]]},
+ {t:"全球金融每日简报", pill:"每日运行", cls:"daily", group:"active",
+  brief:"大陆 / 香港 / 美国 / 日本四地股市，每天一份。",
+  status:"运行中。每天上午约 8 点半单独发一份：四地股市重点分析、全球行业行情、实时政治政策、行业技术突破、大企业与财团重点投资布局，最后附分析汇总和一个金融知识小节。",
+  progress:"第 1 期已于 12 月 27 日发出（圣诞假期口径：港股美股休市，用各市场最后收盘）。",
+  next:"每日照常出刊，数据查最新源并标注日期，不编数字。",
+  need:"无。简报是信息分析，不是投资建议，买卖决策在你。",
+  points:["第 1 期要点：12 月 25 日上证 -0.72%、深成 -1.60%、创业板 -2.18%，成交约 1.23 万亿，放量普跌，资金从题材撤向防御。",
+          "12 月 24 日恒指 +0.46%（本周 +3.14%），道指 +0.86%、标普 +0.71%、纳指 +0.63%。",
+          "12 月 25 日日经 -0.61%，芯片设备股领跌。",
+          "知识小节：贴现率——股价是未来现金流折现，利率上升时成长股缩水最狠。"]},
+ {t:"TikTok 发视频赚钱", pill:"等你决定", cls:"wait", group:"waiting",
+  brief:"目标 Creator Rewards，视频须 1 分钟以上。",
+  status:"路线已定：冲 Creator Rewards Program，每条视频 1 分钟以上（6 段×约 10 秒）。目前由 Muse 做内容、你在 TikTok App 手动发布；全自动发布需开发者 App 审核，暂不可用。",
+  progress:"目标门槛：1 万粉丝 + 30 天内 10 万播放。已完成的历史短剧和《闻鸡起舞》前 2 期是否已发布，未确认。",
+  next:"保持每天发一期、不剪到 60 秒以下；发布前在 TikTok Studio 核对收益资格。",
+  need:"决定发布方式（手动发 / 以后走开发者 App / 第三方工具）；确认已发了哪些期。",
+  points:["低门槛备选：LIVE 礼物和 TikTok Shop（美国）需 1000 粉丝；品牌合作/带货无粉丝门槛。",
+          "收益规则为第三方指南口径，非官方条款，发布前以 TikTok Studio 显示为准。"]},
+ {t:"Muse 邀请引流", pill:"待推进", cls:"wait", group:"waiting",
+  brief:"邀请码 NZQCSN，靠短视频幕后故事引流。",
+  status:"计划已定：用 AI 做历史短剧的幕后故事+实操演示+教程引流，每周 1–2 条，与每日短剧并行。首条视频脚本包已备好，邀请码已写入。",
+  progress:"邀请码 NZQCSN，链接 muse.ai/join；按邀请文案，双方各得 10 亿 Muse 词元（被邀请人加入后 48 小时内在设置里兑换）。",
+  next:"粉丝到 1000 前，靠邀请码转化：主页纯文本写码+置顶评论写清下载步骤；不要转商业账号（会只剩商用音乐库）。",
+  need:"你的粉丝数和账号类型目前未知，方便时告诉 Muse。",
+  points:["个人/创作者账号需满 1000 粉丝才能挂可点击的主页链接。"],
+  invite:true},
+ {t:"专用 VPN", pill:"等你决定", cls:"wait", group:"waiting",
+  brief:"方案已定 Xray VLESS + Reality，差一台服务器。",
+  status:"用途：从国内访问海外网站/服务。方案已于 10 月 30 日选定 Xray VLESS + Reality（优于 Outline）。",
+  progress:"方案已定，服务器未选、未搭建。",
+  next:"有服务器后由 Muse 安装配置 Xray 并交付连接信息。",
+  need:"决定服务器来源——可与免费 Oracle 服务器共用一台（见下一模块）。"},
+ {t:"免费 Oracle 服务器", pill:"等你决定", cls:"wait", group:"waiting",
+  brief:"免费云服务器，可同时跑 VPN 和其他服务。",
+  status:"方案已备：Oracle Always Free，预期 Arm 2 核 12G + 200G 硬盘；可同时作 VPN 的服务器。家乡区域建议东京，注册后不可改。",
+  progress:"未注册。注册清单已备好，等你决定。",
+  next:"你注册并开好机器后，装 Xray VPN 等后续由 Muse 做。",
+  need:"注册须你本人邮箱+手机号+Visa/Mastercard（预付/虚拟卡不行）；卡号、密码、验证码只填官网，不经聊天。"},
+ {t:"微信塔防《废土防线》", pill:"等你确认", cls:"wait", group:"waiting",
+  brief:"末日废土打丧尸试玩版已备，等你试手感。",
+  status:"试玩版、微信小游戏工程、图标、提审/软著材料已备，现填测试号。你要求改真 3D WebGL，Muse 已承诺同步改渲染层（玩法数值不动），但现有试玩仍是 2.5D Canvas，真 3D 尚未交付。",
+  progress:"试玩可玩；画面标准按你定的：建筑、武器与打击效果绚烂，怪物刻画生动。",
+  next:"你试过手感、对味之后，再带你过注册+双备案（个人小游戏类目、无内购纯广告免版号、变现只有广告）。",
+  need:"试玩后确认手感，并决定是否启动注册。"},
+ {t:"《星火一闪》声音", pill:"等你确认", cls:"wait", group:"waiting",
+  brief:"45 秒动漫打斗片已交付，声音还没过关。",
+  status:"完整版已交付（45 秒，4 段，含火焰凤凰大招，高清+轻量版+封面）。声音你未接受：碰撞声不能细弱，须与画面事件、材质、景别距离统一，没有画面依据的声音不加。",
+  progress:"真实拟音样本已交付（以生成原轨为底+7 个真实接触点补真实剑声），等你判定；另备了 MMAudio 官方演示的自助试听包，你尚未反馈结果。",
+  next:"你选定方向后做全片重混：真实拟音全片版，或先看 MMAudio 试听效果再定。",
+  need:"听样本后给判定。注：45 秒不足 60 秒，不符合 Creator Rewards，只能作额外测试发布。"},
+ {t:"AgentPhone 美国号码", pill:"等你决定", cls:"wait", group:"waiting",
+  brief:"美国号码已激活，余额 $2，发短信需另付注册费。",
+  status:"号码已激活（+1 618 开头），Voice/SMS/MMS 已开。余额 $2.00，未绑卡、未开自动充值；下次续费 $3 在 2027 年 1 月 24 日，现有余额不够。",
+  progress:"收短信可用（$0.02/条，$2 约收 100 条）；这是 VoIP 号码，银行、Google、WhatsApp 等平台可能拒收验证码。",
+  next:"若要发美国短信，需一次性 $25 做 10DLC 注册（约 48 小时审核），之后仍是 $3/月 + $0.02/条；充值前须先在 Billing 页绑国际卡。",
+  need:"决定是否绑卡充值、是否付 $25 开通发短信。你此前明确不绑卡、不充值，未经你改口不会动。"},
+ {t:"个人网站", pill:"进行中", cls:"run", group:"active",
+  brief:"就是这个网站，截止 2026 年 12 月 31 日完成。",
+  status:"主体已建成：12 项任务各一个模块，可分别点开看状态、进度、下一步和等你决定的事项。本页为可导出单文件 HTML 版，可在浏览器打开。",
+  progress:"截止 2026 年 12 月 31 日（一月份之前完成）。",
+  next:"你在 12 月 31 日前看过、确认没问题，即算完成；之后各模块状态随任务进展更新。",
+  need:"确认页面内容无误。注册信息：本页不需要注册、不用域名、不用备案；若以后要公网独立域名版，需准备域名（约 60–100 元/年）、服务器（可用免费 Oracle）、域名商账号，国内服务器另需 ICP 备案（身份证+手机号）。"}
+];
+
+var grid = document.getElementById("grid");
+var sheet = document.getElementById("sheet");
+var scrim = document.getElementById("scrim");
+var current = 0;
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function render(filter){
+  grid.innerHTML = "";
+  MODULES.forEach(function(m,i){
+    if(filter!=="all" && m.group!==filter) return;
+    var b = document.createElement("button");
+    b.className = "tile"; b.type = "button";
+    b.setAttribute("aria-label","打开模块："+m.t);
+    var bar = m.bar ? '<div class="bar" aria-hidden="true"><i style="width:'+m.bar+'%"></i></div>' : "";
+    b.innerHTML = '<span class="row"><span class="num">'+(i+1)+'</span><span class="pill '+m.cls+'">'+m.pill+'</span></span>'
+      + "<h2>"+esc(m.t)+"</h2><p>"+esc(m.brief)+"</p>"+bar
+      + '<span class="open">点开查看 ›</span>';
+    b.addEventListener("click",function(){openSheet(i);});
+    grid.appendChild(b);
+  });
+}
+
+function openSheet(i){
+  current = i;
+  var m = MODULES[i];
+  var html = '<div class="row"><span class="num">'+(i+1)+'</span>'
+    + '<h2 id="sheetTitle">'+esc(m.t)+'</h2>'
+    + '<span class="pill '+m.cls+'">'+m.pill+'</span>'
+    + '<button class="xbtn" type="button" id="xbtn" aria-label="关闭">✕</button></div>'
+    + '<dl class="kv">'
+    + "<div><dt>状态</dt><dd>"+esc(m.status)+"</dd></div>"
+    + "<div><dt>进度</dt><dd>"+esc(m.progress)+(m.bar?' <span class="bar" style="display:block;margin-top:8px"><i style="width:'+m.bar+'%"></i></span>':"")+"</dd></div>"
+    + "<div><dt>下一步</dt><dd>"+esc(m.next)+"</dd></div>";
+  if(m.need) html += "<div><dt>需要你</dt><dd>"+esc(m.need)+"</dd></div>";
+  if(m.invite) html += '<div><dt>邀请码</dt><dd><span class="code">NZQCSN</span>'
+    + '<button class="copybtn" type="button" id="copycode">复制邀请码</button><br>'
+    + '<a href="https://muse.ai/join" target="_blank" rel="noopener">https://muse.ai/join</a></dd></div>';
+  if(m.points) html += "<div><dt>要点</dt><dd><ul>"+m.points.map(function(p){return "<li>"+esc(p)+"</li>";}).join("")+"</ul></dd></div>";
+  if(m.links) html += "<div><dt>链接</dt><dd><ul>"+m.links.map(function(l){
+      return '<li><a href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+"</a></li>";}).join("")+"</ul></dd></div>";
+  html += "</dl>"
+    + '<div class="navbtns"><button type="button" id="prev">‹ 上一个模块</button>'
+    + '<button type="button" id="next">下一个模块 ›</button></div>';
+  sheet.innerHTML = html;
+  sheet.classList.add("on"); scrim.classList.add("on");
+  sheet.scrollTop = 0;
+  document.getElementById("xbtn").addEventListener("click",closeSheet);
+  document.getElementById("prev").addEventListener("click",function(){openSheet((current+MODULES.length-1)%MODULES.length);});
+  document.getElementById("next").addEventListener("click",function(){openSheet((current+1)%MODULES.length);});
+  var cp = document.getElementById("copycode");
+  if(cp) cp.addEventListener("click",function(){
+    var done = function(){cp.textContent="已复制 ✓";};
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText("NZQCSN").then(done,function(){cp.textContent="复制失败，请长按邀请码";});
+    } else { cp.textContent="请长按邀请码复制"; }
+  });
+  document.getElementById("xbtn").focus();
+}
+function closeSheet(){sheet.classList.remove("on");scrim.classList.remove("on");}
+scrim.addEventListener("click",closeSheet);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+
+document.querySelectorAll(".chip").forEach(function(c){
+  c.addEventListener("click",function(){
+    document.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false");});
+    c.setAttribute("aria-pressed","true");
+    render(c.getAttribute("data-f"));
+  });
+});
+
+/* countdown to 2026-12-31 (end of day, local time) */
+(function(){
+  var el = document.getElementById("countdown");
+  /* count calendar days in Beijing time, matching the deadline's timezone */
+  var parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-");
+  var today = Date.UTC(+parts[0],+parts[1]-1,+parts[2]);
+  var days = Math.round((Date.UTC(2026,11,31) - today)/86400000);
+  if(days > 0) el.textContent = "还剩 "+days+" 天";
+  else if(days === 0) el.textContent = "今天截止";
+  else el.textContent = "已过截止日";
+})();
+
+/* download this page as a single HTML file */
+document.getElementById("dl").addEventListener("click",function(){
+  closeSheet();
+  var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+  var blob = new Blob([html],{type:"text/html;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "个人任务网站.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+
+render("all");
+</script>
+</body>
+</html>
