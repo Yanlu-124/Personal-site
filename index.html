@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>yanlu0124 · 个人任务网站</title>
+<title>颜路日记</title>
 <style>
 :root{--ink:#eef3f8;--muted:#93a5b8;--line:rgba(255,255,255,.09);--teal:#2dd4bf;--amber:#f0b35e;--blue:#6db1e8;--gold:#c9a45c;--surface:rgba(255,255,255,.045);--surface2:rgba(255,255,255,.07)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -101,7 +101,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px;line-height:1.8;border-
 <div class="wrap">
 <header class="top">
  <div>
-  <h1>个人任务<span class="seal">总览</span></h1>
+  <h1>颜路<span class="seal">日记</span></h1>
   <p class="sub">yanlu0124.com · 13 项任务 · 汇报更新于 2026 年 12 月 30 日</p>
  </div>
  <div class="stats">
@@ -374,7 +374,7 @@ var MODULES = [
   "need": "充值已按你 12 月 30 日的决定先搁置；想看验证码时再绑卡充值并在原平台重发验证码。是否付 $25 开通发短信仍等你决定，未经你改口不会动。"
  },
  {
-  "t": "个人网站",
+  "t": "颜路日记",
   "pill": "进行中",
   "cls": "run",
   "group": "active",
@@ -533,7 +533,7 @@ function select(i){
    })
    .catch(function(){
      if(timer)clearTimeout(timer);sb.disabled=false;
-     var ml="mailto:hanguang@muse.ai?subject="+encodeURIComponent("指令："+m.t)+"&body="+encodeURIComponent(msg+"\n\n——来自个人任务网站「"+m.t+"」模块");
+     var ml="mailto:hanguang@muse.ai?subject="+encodeURIComponent("指令："+m.t)+"&body="+encodeURIComponent(msg+"\n\n——来自颜路日记「"+m.t+"」模块");
      st.className="cmdstatus err";
      st.innerHTML='直发没通（网络拦截）。<a href="'+ml+'">点这里用邮件发送</a>，内容已填好。';
    });
