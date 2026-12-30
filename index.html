@@ -85,15 +85,44 @@ a{color:var(--teal)}
 .srclinks{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.25);border-radius:14px;padding:6px 18px 14px;margin-top:20px}
 footer{color:var(--muted);font-size:13px;margin-top:30px;line-height:1.8;border-top:1px solid var(--line);padding-top:18px}
 @media(max-width:820px){
- .layout{grid-template-columns:1fr;gap:14px}
- aside.menu{position:static;padding:10px}
+ html,body{overflow-x:hidden}
+ .wrap{padding:18px max(12px,env(safe-area-inset-right)) 40px max(12px,env(safe-area-inset-left))}
+ header.top{gap:10px;padding-bottom:16px}
+ h1{font-size:36px}
+ .sub{font-size:13px;line-height:1.55;letter-spacing:.02em}
+ header.top p a{width:100%;justify-content:center;text-align:center;padding:13px 16px!important}
+ section.hot{margin:18px 0 4px}
+ .hothead{gap:6px 10px;margin-bottom:10px}
+ .hothead h2{font-size:20px}
+ .hotgrid{gap:10px}
+ .hotcard{padding:14px;border-radius:14px}
+ .hotcard h3{font-size:15.5px}
+ .layout{grid-template-columns:1fr;gap:12px;margin-top:18px}
+ aside.menu{position:static;padding:10px;border-radius:16px}
  aside.menu h2{margin:2px 4px 8px}
- .menuscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+ .menuscroll{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .menuscroll::-webkit-scrollbar{display:none}
  .mitem{flex:none;width:auto;padding:9px 12px;font-size:14px}
  .mitem .pill{display:none}
- main.detail{padding:20px 16px}
- .kv>div{grid-template-columns:64px 1fr}
+ main.detail{padding:18px 14px;border-radius:16px;min-height:0}
+ main.detail h2{font-size:23px}
+ .brief{font-size:14.5px;line-height:1.65}
+ .report,.cmdbox{padding:14px;border-radius:14px}
+ .kv>div{grid-template-columns:58px 1fr;gap:10px;padding:11px 0}
+ .kv dd{font-size:14.5px;line-height:1.65;overflow-wrap:anywhere}
+ .fp,.flist li{font-size:14.5px;line-height:1.75}
+ .flist,.kv ul{padding-left:18px}
+ .srclinks{padding:4px 14px 12px}
+ footer{margin-top:22px}
  .stats{display:none}
+}
+@media(max-width:420px){
+ .wrap{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ h1{font-size:33px}
+ main.detail{padding:16px 12px}
+ .hotcard{padding:13px 12px}
+ .kv>div{grid-template-columns:52px 1fr;gap:8px}
+ .sendbtn{width:100%}
 }
 </style>
 </head>
