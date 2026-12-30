@@ -137,7 +137,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px;line-height:1.8;border-
   <div class="stat"><b>13</b><span>任务模块</span></div>
   <div class="stat"><b>801</b><span>网安学习单元</span></div>
   <div class="stat"><b>2 / 5</b><span>《闻鸡起舞》期数</span></div>
-  <div class="stat hot"><b id="countdown">12月31日</b><span>网站截止日</span></div>
+  <div class="stat hot"><b>运营中</b><span>网站状态</span></div>
  </div>
 <p style="margin:14px 0 0"><a href="app.html" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#0f766e,#2dd4bf);color:#04211d;font-weight:800;text-decoration:none;box-shadow:0 12px 30px rgba(45,212,191,.25)">👨‍👩‍👧 家人多账号版 · 每人独立登录 →</a></p>
 </header>
@@ -407,9 +407,9 @@ var MODULES = [
   "pill": "进行中",
   "cls": "run",
   "group": "active",
-  "brief": "就是这个网站，正式域名 yanlu0124.com，每天自动更新。",
+  "brief": "网站已建成，正式域名 yanlu0124.com，现转入日常运营，每天自动更新。",
   "status": "正式域名 https://yanlu0124.com/ 已上线，Cloudflare Access 保护、仅你本人可看（邮箱一次性验证码登录）；13 项任务各一个模块，详情下方对话框可直接给含光下指令（已验证通，含光每半小时查看邮箱）；家人多账号版 app.html 已上线，每人独立账号、内容互不可见；Oracle 图文教程 oracle-vpn.html 已链接。",
-  "progress": "主体已完成并上线，截止 2026 年 12 月 31 日（一月份之前完成）；主站登录你已于 12 月 29 日确认能登录（24 小时会话过期重收码正常）；多账号版 app.html 你账号能否登录仍未确认，登录后告诉含光把你的任务导入你的账号。仓库目前公开，页面不写完整手机号、个人邮箱、密码、卡号等敏感信息。",
+  "progress": "建站已完成（你 2026 年 12 月 30 日确认），任务变更为网站运营；主站登录你已于 12 月 29 日确认能登录（24 小时会话过期重收码正常）；多账号版 app.html 你账号能否登录仍未确认，登录后告诉含光把你的任务导入你的账号。仓库目前公开，页面不写完整手机号、个人邮箱、密码、卡号等敏感信息。",
   "next": "每天上午约 9 点自动把各任务最新状态、今日热点与金融简报更新到网站，刷新即最新；你在 12 月 31 日前看过、确认没问题，即算完成。",
   "need": "确认页面内容无误；多账号版登录后告诉含光导入任务。域名与安全设置由含光维护（DNSSEC、强制 HTTPS、Bot 防护已开）。"
  },
@@ -570,12 +570,6 @@ function select(i){
  if(window.innerWidth<=820){detail.scrollIntoView({behavior:"smooth",block:"start"});}
 }
 select(3);
-(function(){
- var el=document.getElementById("countdown");
- var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-");
- var days=Math.round((Date.UTC(2026,11,31)-Date.UTC(+parts[0],+parts[1]-1,+parts[2]))/86400000);
- el.textContent=days>0?("还剩 "+days+" 天"):(days===0?"今天截止":"已过截止日");
-})();
 </script>
 </body>
 </html>
